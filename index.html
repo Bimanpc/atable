@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Super Work AI – Office 2007 Style</title>
+  <style>
+    body {
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      background: #dfe7f2;
+      margin: 0;
+    }
+
+    .ribbon {
+      background: linear-gradient(#f3f7fb, #c7d6ee);
+      border-bottom: 1px solid #8fa3c7;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ribbon-group {
+      border-right: 1px solid #b0c4e0;
+      padding-right: 10px;
+      margin-right: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .ribbon-button {
+      background: #ffffff;
+      border: 1px solid #9baecb;
+      border-radius: 2px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .ribbon-button:hover {
+      background: #fffbcc;
+      border-color: #f1c65b;
+    }
+
+    .app-title {
+      font-weight: bold;
+      font-size: 14px;
+      color: #1f3b6d;
+    }
+
+    .main {
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .panel {
+      background: #f7f9fc;
+      border: 1px solid #9baecb;
+      border-radius: 3px;
+      padding: 8px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-title {
+      font-weight: bold;
+      font-size: 12px;
+      color: #1f3b6d;
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 180px;
+      resize: vertical;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      padding: 4px;
+      border: 1px solid #9baecb;
+      border-radius: 2px;
+      box-sizing: border-box;
+    }
+
+    .output {
+      flex: 1;
+      border: 1px solid #9baecb;
+      border-radius: 2px;
+      background: #ffffff;
+      padding: 6px;
+      font-size: 12px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .status-bar {
+      background: #e3e7f0;
+      border-top: 1px solid #9baecb;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: #3b4f7f;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 4px;
+      color: #3b4f7f;
+    }
+
+    select {
+      font-size: 11px;
+      padding: 2px 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ribbon / Toolbar -->
+  <div class="ribbon">
+    <div class="app-title">Super Work AI – LLM Assistant (Office 2007 Style)</div>
+
+    <div class="ribbon-group">
+      <button class="ribbon-button" onclick="clearAll()">Clear</button>
+      <button class="ribbon-button" onclick="fakeSend()">Send to AI</button>
+    </div>
+
+    <div class="ribbon-group">
+      <span style="font-size:11px;">Mode:</span>
+      <select id="modeSelect">
+        <option value="assistant">Work Assistant</option>
+        <option value="summary">Summarize Text</option>
+        <option value="rewrite">Rewrite / Improve</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="panel">
+      <div class="panel-title">Input (Your Work Text / Prompt)</div>
+      <div class="label-row">
+        <span>Type your request for the AI here.</span>
+        <span>Language: Auto</span>
+      </div>
+      <textarea id="inputBox" placeholder="Example: 'Summarize this report' or paste your text here..."></textarea>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">AI Response</div>
+      <div class="label-row">
+        <span>Model: External LLM API (configure in JS)</span>
+        <span id="statusLabel">Status: Idle</span>
+      </div>
+      <div id="outputBox" class="output">
+        The AI response will appear here.
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    Super Work AI – Demo UI only. Wire your LLM endpoint in the JavaScript section.
+  </div>
+
+  <script>
+    // --- CONFIG: put your real LLM endpoint here ---
+    const LLM_ENDPOINT_URL = "https://your-llm-endpoint.example.com/api/chat"; // change or keep local
+
+    async function callLLM(prompt, mode) {
+      // This is a placeholder. Replace with your real fetch() to your backend.
+      // Example contract:
+      // POST { prompt: "...", mode: "assistant" } -> { reply: "..." }
+
+      // Fake local response for demo:
+      return new Promise(resolve => {
+        setTimeout(() => {
+          let header = "[Mode: " + mode + "]\n\n";
+          let body =
+            "This is a demo offline response.\n\n" +
+            "You asked:\n" + prompt + "\n\n" +
+            "Wire this UI to your own LLM backend by editing callLLM() in the script.";
+          resolve(header + body);
+        }, 600);
+      });
+
+      /*
+      // Real example:
+      const response = await fetch(LLM_ENDPOINT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, mode })
+      });
+      const data = await response.json();
+      return data.reply;
+      */
+    }
+
+    async function fakeSend() {
+      const input = document.getElementById("inputBox").value.trim();
+      const mode = document.getElementById("modeSelect").value;
+      const outputBox = document.getElementById("outputBox");
+      const statusLabel = document.getElementById("statusLabel");
+
+      if (!input) {
+        alert("Please type some text or a question for the AI.");
+        return;
+      }
+
+      statusLabel.textContent = "Status: Sending to AI...";
+      outputBox.textContent = "Thinking...";
+
+      try {
+        const reply = await callLLM(input, mode);
+        outputBox.textContent = reply;
+        statusLabel.textContent = "Status: Response received";
+      } catch (e) {
+        outputBox.textContent = "Error calling AI backend. Check console / endpoint configuration.";
+        statusLabel.textContent = "Status: Error";
+        console.error(e);
+      }
+    }
+
+    function clearAll() {
+      document.getElementById("inputBox").value = "";
+      document.getElementById("outputBox").textContent = "The AI response will appear here.";
+      document.getElementById("statusLabel").textContent = "Status: Idle";
+    }
+  </script>
+</body>
+</html>
